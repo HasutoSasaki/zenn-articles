@@ -77,10 +77,32 @@ AWS Organizationsコンソールからメンバーアカウントを作成しま
 これで切り替え完了です！ 
 ![](../images/iam-role-switch/console-switch-role-3.png)
 
+🔦 ロール切り替えの際に、表示名と表示色を指定するとみやすくなります！
+
+![](../images/iam-role-switch/role-switch-display-option.png)
+
+右上のアカウントメニューに表示される内容が見やすくなっていると思います。
+
+![](../images/iam-role-switch/display-01.png)
+![](../images/iam-role-switch/display-02.png)
+
 
 ### AWS CLI の設定
 
-`~/.aws/config` に各環境のプロファイルを設定します。
+まずは、`~/.aws/credentials` に管理アカウントのアクセスキーを設定します。
+
+```ini
+[management]
+aws_access_key_id = AKIAIOSFODNN7EXAMPLE
+aws_secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+```
+
+:::message
+アクセスキーは、IAMコンソールの「セキュリティ認証情報」から作成できます。
+:::
+
+
+続いて、`~/.aws/config` に各環境のプロファイルを設定します。
 
 ```ini
 [profile management]
@@ -103,7 +125,11 @@ source_profile = management
 region = ap-northeast-1
 ```
 
-使用方法：
+`source_profile = management` により、credentials ファイルの `[management]` の認証情報を使ってロールを引き受けます。
+
+#### 3. 使用方法
+
+コマンド実行時に `--profile` オプションで環境を指定します。
 
 ```bash
 # サンドボックス環境として作業（ハンズオン・実験）
@@ -115,23 +141,6 @@ aws s3 ls --profile dev
 # 本番環境として作業
 aws s3 ls --profile prod
 ```
-
-### ステップ4: マネジメントコンソールでのスイッチ
-
-AWSコンソールでもロールスイッチが可能です。
-
-1. 管理アカウントに**IAMユーザー**でログイン（ルートユーザーからはスイッチ不可）
-2. 右上のアカウント名 → **ロールの切り替え**
-3. 以下を入力：
-   - **アカウントID**: メンバーアカウントの12桁ID
-   - **ロール名**: `OrganizationAccountAccessRole`
-   - **表示名**: `Sandbox` / `Dev` / `Prod` など（任意）
-4. **ロールの切り替え** をクリック
-
-:::message alert
-**注意**: ルートユーザーからはロールスイッチできません。管理アカウントにIAMユーザーを作成してからスイッチしてください。
-:::
-
 
 ## まとめ
 
